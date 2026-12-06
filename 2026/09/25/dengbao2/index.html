@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  
+  
+  <title>等保2.0学习笔记：一个中心、三重防护 | mjuasw</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <meta name="description" content="等级保护不是“通过一次测评就完事”的证书，而是一套持续运行的安全治理框架。等保2.0的核心标准是GB&#x2F;T 22239-2019《信息安全技术网络安全等级保护基本要求》，2019年5月10日发布，2019年12月1日实施。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="等保2.0学习笔记：一个中心、三重防护">
+<meta property="og:url" content="https://mjuasw.github.io/2026/09/25/dengbao2/index.html">
+<meta property="og:site_name" content="mjuasw">
+<meta property="og:description" content="等级保护不是“通过一次测评就完事”的证书，而是一套持续运行的安全治理框架。等保2.0的核心标准是GB&#x2F;T 22239-2019《信息安全技术网络安全等级保护基本要求》，2019年5月10日发布，2019年12月1日实施。">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-09-25T13:30:00.000Z">
+<meta property="article:modified_time" content="2026-12-06T02:58:32.826Z">
+<meta property="article:author" content="mjuasw">
+<meta property="article:tag" content="等保">
+<meta property="article:tag" content="ch1">
+<meta property="article:tag" content="作业">
+<meta name="twitter:card" content="summary">
+  
+    <link rel="alternate" href="/atom.xml" title="mjuasw" type="application/atom+xml">
+  
+  
+    <link rel="shortcut icon" href="/favicon.png">
+  
+  
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/typeface-source-code-pro@0.0.71/index.min.css">
+
+  
+  
+<link rel="stylesheet" href="/css/style.css">
+
+  
+    
+<link rel="stylesheet" href="/fancybox/jquery.fancybox.min.css">
+
+  
+  
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/fork-awesome@1.2.0/css/fork-awesome.min.css">
+
+<meta name="generator" content="Hexo 7.3.0"></head>
+
+<body>
+  <div id="container">
+    <div id="wrap">
+      <header id="header">
+  <div id="banner"></div>
+  <div id="header-outer" class="outer">
+    <div id="header-title" class="inner">
+      <h1 id="logo-wrap">
+        <a href="/" id="logo">mjuasw</a>
+      </h1>
+      
+        <h2 id="subtitle-wrap">
+          <a href="/" id="subtitle">渗透测试 · 学习笔记</a>
+        </h2>
+      
+    </div>
+    <div id="header-inner" class="inner">
+      <nav id="main-nav">
+        <a id="main-nav-toggle" class="nav-icon"><span class="fa fa-bars"></span></a>
+        
+          <a class="main-nav-link" href="/">Home</a>
+        
+          <a class="main-nav-link" href="/archives">Archives</a>
+        
+          <a class="main-nav-link" href="/reports/">实验报告</a>
+        
+      </nav>
+      <nav id="sub-nav">
+        
+        
+          <a class="nav-icon" href="/atom.xml" title="RSS 订阅"><span class="fa fa-rss"></span></a>
+        
+        <a class="nav-icon nav-search-btn" title="搜索"><span class="fa fa-search"></span></a>
+      </nav>
+      <div id="search-form-wrap">
+        <form action="//google.com/search" method="get" accept-charset="UTF-8" class="search-form"><input type="search" name="q" class="search-form-input" placeholder="搜索"><button type="submit" class="search-form-submit">&#xF002;</button><input type="hidden" name="sitesearch" value="https://mjuasw.github.io"></form>
+      </div>
+    </div>
+  </div>
+</header>
+
+      <div class="outer">
+        <section id="main"><article id="post-dengbao2" class="h-entry article article-type-post" itemprop="blogPost" itemscope itemtype="https://schema.org/BlogPosting">
+  <div class="article-meta">
+    <a href="/2026/09/25/dengbao2/" class="article-date">
+  <time class="dt-published" datetime="2026-09-25T13:30:00.000Z" itemprop="datePublished">2026-09-25</time>
+</a>
+    
+  <div class="article-category">
+    <a class="article-category-link" href="/categories/%E5%AE%89%E5%85%A8/">-安全</a>
+  </div>
+
+  </div>
+  <div class="article-inner">
+    
+    
+      <header class="article-header">
+        
+  
+    <h1 class="p-name article-title" itemprop="headline name">
+      等保2.0学习笔记：一个中心、三重防护
+    </h1>
+  
+
+      </header>
+    
+    <div class="e-content article-entry" itemprop="articleBody">
+      
+        <p>等级保护不是“通过一次测评就完事”的证书，而是一套<strong>持续运行的安全治理框架</strong>。等保2.0的核心标准是GB&#x2F;T 22239-2019《信息安全技术网络安全等级保护基本要求》，2019年5月10日发布，2019年12月1日实施。</p>
+<span id="more"></span>
+
+<p>##从1.0到2.0，变了什么</p>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>等保1.0</th>
+<th>等保2.0</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>对象</td>
+<td>以信息系统为主</td>
+<td>云计算、移动互联、物联网、工控、大数据全覆盖</td>
+</tr>
+<tr>
+<td>标准</td>
+<td>GB&#x2F;T 22239-2008等</td>
+<td>GB&#x2F;T 22239-2019及配套设计、测评标准</td>
+</tr>
+<tr>
+<td>理念</td>
+<td>分区分域、纵深防御</td>
+<td>一个中心、三重防护+可信验证+动态防护</td>
+</tr>
+<tr>
+<td>法律地位</td>
+<td>偏合规要求</td>
+<td>《网络安全法》第21条明确的法定义务</td>
+</tr>
+</tbody></table>
+<p>##五个等级</p>
+<table>
+<thead>
+<tr>
+<th>等级</th>
+<th>名称</th>
+<th>损害客体</th>
+<th>监管强度</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>第一级</td>
+<td>自主保护级</td>
+<td>公民、法人合法权益</td>
+<td>自主定级、自主保护</td>
+</tr>
+<tr>
+<td>第二级</td>
+<td>指导保护级</td>
+<td>公民、法人权益，或社会秩序</td>
+<td>备案、指导</td>
+</tr>
+<tr>
+<td>第三级</td>
+<td>监督保护级</td>
+<td>社会秩序、公共利益</td>
+<td>备案、测评、监督检查</td>
+</tr>
+<tr>
+<td>第四级</td>
+<td>强制保护级</td>
+<td>社会秩序、公共利益（特别严重）</td>
+<td>强制测评、强制监督</td>
+</tr>
+<tr>
+<td>第五级</td>
+<td>专控保护级</td>
+<td>国家安全</td>
+<td>专门机构专控</td>
+</tr>
+</tbody></table>
+<p>学校、医院、政务系统、大型企业的核心业务系统通常是<strong>三级</strong>；三级系统要求每年至少测评一次。</p>
+<p>##五个规定动作</p>
+<ol>
+<li><strong>定级</strong>：按业务受破坏后的危害程度确定等级，专家评审。</li>
+<li><strong>备案</strong>：到公安机关备案（二级以上）。</li>
+<li><strong>建设整改</strong>：按标准建设安全措施，整改不符合项。</li>
+<li><strong>等级测评</strong>：由具备资质的测评机构开展。</li>
+<li><strong>监督检查</strong>：公安机关定期检查，运营者持续自查。</li>
+</ol>
+<p>##一个中心、三重防护</p>
+<p>这是等保2.0技术要求的骨架：</p>
+<ul>
+<li><strong>安全管理中心</strong>：集中审计、集中监控、集中管理，是“中心”。</li>
+<li><strong>安全通信网络</strong>：网络架构、通信传输、可信验证。</li>
+<li><strong>安全区域边界</strong>：边界防护、访问控制、入侵防范、恶意代码防范。</li>
+<li><strong>安全计算环境</strong>：身份鉴别、访问控制、安全审计、入侵防范、数据完整性。</li>
+</ul>
+<p>外加<strong>安全管理制度、安全管理机构、安全管理人员、安全建设管理、安全运维管理</strong>五个管理类要求——技术和管理两条腿走路。</p>
+<p>##五类扩展要求</p>
+<p>等保2.0针对新技术场景增加了扩展要求：<strong>云计算、移动互联、物联网、工业控制系统、大数据</strong>。比如云上要区分“云服务客户”和“云服务提供者”的责任边界，移动互联要管住App的权限与加固。</p>
+<p>##和渗透测试是什么关系</p>
+<p>等保测评是<strong>合规性检查</strong>：对照标准条款逐项核查配置、制度、记录。渗透测试是<strong>对抗性验证</strong>：用攻击者的手法证明“这些措施到底挡不挡得住”。</p>
+<p>两者互补：等保告诉你“应该有什么”，渗透测试告诉你“实际缺什么”。三级系统在测评时，也常要求提供渗透测试报告作为验证材料。</p>
+<p>##我的理解（作业草稿）</p>
+<p>等保2.0最大的变化不是加了多少条款，而是把安全从“买设备”变成了“<strong>持续运营</strong>”：</p>
+<ol>
+<li><strong>从边界到内生</strong>：不再只靠防火墙守住边界，而是把可信验证、身份鉴别做到计算环境内部。</li>
+<li><strong>从合规到实效</strong>：一个中心把日志、流量、资产集中起来，才有可能发现“配置合规但已被攻陷”的情况。</li>
+<li><strong>从通用到场景</strong>：云、物、移、工、数五类扩展要求，承认了不同技术栈的风险不一样。</li>
+<li><strong>从建设到运营</strong>：定级备案只是起点，日常的漏洞管理、变更管理、应急响应才是长期成本。</li>
+</ol>
+<p>对渗透测试从业者来说，等保2.0是一张“检查清单”，也是一份“出题大纲”——测评项对应的每一个控制点，都是攻击者会尝试绕过的点。</p>
+
+      
+    </div>
+    <footer class="article-footer">
+      <a data-url="https://mjuasw.github.io/2026/09/25/dengbao2/" data-id="cmxb95i300007z4abc2nm16q9" data-title="等保2.0学习笔记：一个中心、三重防护" class="article-share-link"><span class="fa fa-share">分享</span></a>
+      
+      
+      
+  <ul class="article-tag-list" itemprop="keywords"><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/ch1/" rel="tag">ch1</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/%E4%BD%9C%E4%B8%9A/" rel="tag">作业</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/%E7%AD%89%E4%BF%9D/" rel="tag">等保</a></li></ul>
+
+    </footer>
+  </div>
+  
+    
+<nav id="article-nav">
+  
+    <a href="/2026/09/29/env-setup/" id="article-nav-newer" class="article-nav-link-wrap">
+      <strong class="article-nav-caption">前一篇</strong>
+      <div class="article-nav-title">
+        
+          把实验环境搭起来：VMware + Kali 2026.3 + Metasploitable2
+        
+      </div>
+    </a>
+  
+  
+    <a href="/2026/09/24/ptes/" id="article-nav-older" class="article-nav-link-wrap">
+      <strong class="article-nav-caption">后一篇</strong>
+      <div class="article-nav-title">PTES七阶段：把一次渗透拆成可交付的流程</div>
+    </a>
+  
+</nav>
+
+  
+</article>
+
+
+</section>
+        
+          <aside id="sidebar">
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">分类</h3>
+    <div class="widget">
+      <ul class="category-list"><li class="category-list-item"><a class="category-list-link" href="/categories/%E5%AE%89%E5%85%A8/">-安全</a></li><li class="category-list-item"><a class="category-list-link" href="/categories/%E5%AE%9E%E9%AA%8C/">-实验</a></li><li class="category-list-item"><a class="category-list-link" href="/categories/%E7%AC%94%E8%AE%B0/">-笔记</a></li><li class="category-list-item"><a class="category-list-link" href="/categories/%E9%9D%B6%E5%9C%BA/">-靶场</a></li><li class="category-list-item"><a class="category-list-link" href="/categories/%E4%BD%9C%E4%B8%9A/">作业</a></li></ul>
+    </div>
+  </div>
+
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">标签</h3>
+    <div class="widget">
+      <ul class="tag-list" itemprop="keywords"><li class="tag-list-item"><a class="tag-list-link" href="/tags/CSRF/" rel="tag">CSRF</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/HTTP/" rel="tag">HTTP</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/Kali/" rel="tag">Kali</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/PTES/" rel="tag">PTES</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/Pikachu/" rel="tag">Pikachu</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/PoC/" rel="tag">PoC</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/SQL%E6%B3%A8%E5%85%A5/" rel="tag">SQL注入</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/VMware/" rel="tag">VMware</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/XSS/" rel="tag">XSS</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/ZoomEye/" rel="tag">ZoomEye</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/ch1/" rel="tag">ch1</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/ch2/" rel="tag">ch2</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/curl/" rel="tag">curl</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/vsftpd/" rel="tag">vsftpd</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E4%B8%BB%E5%8A%A8%E6%89%AB%E6%8F%8F/" rel="tag">主动扫描</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E4%BD%9C%E4%B8%9A/" rel="tag">作业</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E4%BF%A1%E6%81%AF%E6%94%B6%E9%9B%86/" rel="tag">信息收集</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E5%89%8D%E7%AB%AF%E5%AE%89%E5%85%A8/" rel="tag">前端安全</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E5%91%BD%E4%BB%A4/" rel="tag">命令</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E5%AD%90%E5%9F%9F%E5%90%8D/" rel="tag">子域名</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E5%AE%9E%E8%B7%B5/" rel="tag">实践</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E5%AE%9E%E9%AA%8C/" rel="tag">实验</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0/" rel="tag">文件上传</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E6%9A%B4%E5%8A%9B%E7%A0%B4%E8%A7%A3/" rel="tag">暴力破解</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E6%A6%82%E5%BF%B5/" rel="tag">概念</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E6%B3%95%E5%BE%8B/" rel="tag">法律</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E6%B5%81%E7%A8%8B/" rel="tag">流程</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E6%BC%8F%E6%B4%9E%E6%89%AB%E6%8F%8F/" rel="tag">漏洞扫描</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E7%8E%AF%E5%A2%83/" rel="tag">环境</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E7%AD%89%E4%BF%9D/" rel="tag">等保</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E8%A2%AB%E5%8A%A8%E6%89%AB%E6%8F%8F/" rel="tag">被动扫描</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E8%BA%AB%E4%BB%BD%E8%AE%A4%E8%AF%81/" rel="tag">身份认证</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E9%9D%B6%E5%9C%BA/" rel="tag">靶场</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E9%9D%B6%E6%9C%BA/" rel="tag">靶机</a></li></ul>
+    </div>
+  </div>
+
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">标签云</h3>
+    <div class="widget tagcloud">
+      <a href="/tags/CSRF/" style="font-size: 10px;">CSRF</a> <a href="/tags/HTTP/" style="font-size: 13.33px;">HTTP</a> <a href="/tags/Kali/" style="font-size: 10px;">Kali</a> <a href="/tags/PTES/" style="font-size: 10px;">PTES</a> <a href="/tags/Pikachu/" style="font-size: 13.33px;">Pikachu</a> <a href="/tags/PoC/" style="font-size: 10px;">PoC</a> <a href="/tags/SQL%E6%B3%A8%E5%85%A5/" style="font-size: 13.33px;">SQL注入</a> <a href="/tags/VMware/" style="font-size: 13.33px;">VMware</a> <a href="/tags/XSS/" style="font-size: 13.33px;">XSS</a> <a href="/tags/ZoomEye/" style="font-size: 10px;">ZoomEye</a> <a href="/tags/ch1/" style="font-size: 16.67px;">ch1</a> <a href="/tags/ch2/" style="font-size: 20px;">ch2</a> <a href="/tags/curl/" style="font-size: 10px;">curl</a> <a href="/tags/vsftpd/" style="font-size: 10px;">vsftpd</a> <a href="/tags/%E4%B8%BB%E5%8A%A8%E6%89%AB%E6%8F%8F/" style="font-size: 10px;">主动扫描</a> <a href="/tags/%E4%BD%9C%E4%B8%9A/" style="font-size: 10px;">作业</a> <a href="/tags/%E4%BF%A1%E6%81%AF%E6%94%B6%E9%9B%86/" style="font-size: 10px;">信息收集</a> <a href="/tags/%E5%89%8D%E7%AB%AF%E5%AE%89%E5%85%A8/" style="font-size: 10px;">前端安全</a> <a href="/tags/%E5%91%BD%E4%BB%A4/" style="font-size: 10px;">命令</a> <a href="/tags/%E5%AD%90%E5%9F%9F%E5%90%8D/" style="font-size: 10px;">子域名</a> <a href="/tags/%E5%AE%9E%E8%B7%B5/" style="font-size: 10px;">实践</a> <a href="/tags/%E5%AE%9E%E9%AA%8C/" style="font-size: 10px;">实验</a> <a href="/tags/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0/" style="font-size: 10px;">文件上传</a> <a href="/tags/%E6%9A%B4%E5%8A%9B%E7%A0%B4%E8%A7%A3/" style="font-size: 10px;">暴力破解</a> <a href="/tags/%E6%A6%82%E5%BF%B5/" style="font-size: 10px;">概念</a> <a href="/tags/%E6%B3%95%E5%BE%8B/" style="font-size: 10px;">法律</a> <a href="/tags/%E6%B5%81%E7%A8%8B/" style="font-size: 10px;">流程</a> <a href="/tags/%E6%BC%8F%E6%B4%9E%E6%89%AB%E6%8F%8F/" style="font-size: 10px;">漏洞扫描</a> <a href="/tags/%E7%8E%AF%E5%A2%83/" style="font-size: 10px;">环境</a> <a href="/tags/%E7%AD%89%E4%BF%9D/" style="font-size: 10px;">等保</a> <a href="/tags/%E8%A2%AB%E5%8A%A8%E6%89%AB%E6%8F%8F/" style="font-size: 10px;">被动扫描</a> <a href="/tags/%E8%BA%AB%E4%BB%BD%E8%AE%A4%E8%AF%81/" style="font-size: 10px;">身份认证</a> <a href="/tags/%E9%9D%B6%E5%9C%BA/" style="font-size: 10px;">靶场</a> <a href="/tags/%E9%9D%B6%E6%9C%BA/" style="font-size: 10px;">靶机</a>
+    </div>
+  </div>
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">归档</h3>
+    <div class="widget">
+      <ul class="archive-list"><li class="archive-list-item"><a class="archive-list-link" href="/archives/2026/11/">十一月 2026</a></li><li class="archive-list-item"><a class="archive-list-link" href="/archives/2026/10/">十月 2026</a></li><li class="archive-list-item"><a class="archive-list-link" href="/archives/2026/09/">九月 2026</a></li></ul>
+    </div>
+  </div>
+
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">最新文章</h3>
+    <div class="widget">
+      <ul>
+        
+          <li>
+            <a href="/2026/11/29/pikachu-walkthrough/">皮卡丘靶场通关记录（44关）</a>
+          </li>
+        
+          <li>
+            <a href="/2026/11/12/ch12-13-frontend-login-analysis/">ch12-13作业：网站登录前端代码安全性分析</a>
+          </li>
+        
+          <li>
+            <a href="/2026/10/15/ch5-vulnscan-homework/">漏洞扫描作业：笑脸后门PoC与皮卡丘靶场</a>
+          </li>
+        
+          <li>
+            <a href="/2026/10/13/ch4-curl-homework/">主动扫描作业：curl的七种用法</a>
+          </li>
+        
+          <li>
+            <a href="/2026/10/03/metasploitable2/">靶机Metasploitable2：一台“故意千疮百孔”的Linux</a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+
+  
+</aside>
+        
+      </div>
+      <footer id="footer">
+  
+  <div class="outer">
+    <div id="footer-info" class="inner">
+      
+      &copy; 2026 mjuasw<br>
+      Powered by <a href="https://hexo.io/" target="_blank">Hexo</a>
+    </div>
+  </div>
+</footer>
+
+    </div>
+    <nav id="mobile-nav">
+  
+    <a href="/" class="mobile-nav-link">Home</a>
+  
+    <a href="/archives" class="mobile-nav-link">Archives</a>
+  
+    <a href="/reports/" class="mobile-nav-link">实验报告</a>
+  
+</nav>
+    
+
+
+<script src="/js/jquery-3.6.4.min.js"></script>
+
+
+
+  
+<script src="/fancybox/jquery.fancybox.min.js"></script>
+
+
+
+
+<script src="/js/script.js"></script>
+
+
+
+
+
+  </div>
+</body>
+</html>

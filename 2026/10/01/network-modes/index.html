@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  
+  
+  <title>桥接、NAT、仅主机：虚拟机的三种网络到底怎么选 | mjuasw</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <meta name="description" content="ch2的第10页只有三行字，但它决定了后面所有实验能不能连通。虚拟机网络配置错了，ping不通的时候你会怀疑人生——其实只是模式选错了。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="桥接、NAT、仅主机：虚拟机的三种网络到底怎么选">
+<meta property="og:url" content="https://mjuasw.github.io/2026/10/01/network-modes/index.html">
+<meta property="og:site_name" content="mjuasw">
+<meta property="og:description" content="ch2的第10页只有三行字，但它决定了后面所有实验能不能连通。虚拟机网络配置错了，ping不通的时候你会怀疑人生——其实只是模式选错了。">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-10-01T11:40:00.000Z">
+<meta property="article:modified_time" content="2026-12-06T02:58:32.830Z">
+<meta property="article:author" content="mjuasw">
+<meta property="article:tag" content="ch2">
+<meta property="article:tag" content="VMware">
+<meta property="article:tag" content="实验">
+<meta name="twitter:card" content="summary">
+  
+    <link rel="alternate" href="/atom.xml" title="mjuasw" type="application/atom+xml">
+  
+  
+    <link rel="shortcut icon" href="/favicon.png">
+  
+  
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/typeface-source-code-pro@0.0.71/index.min.css">
+
+  
+  
+<link rel="stylesheet" href="/css/style.css">
+
+  
+    
+<link rel="stylesheet" href="/fancybox/jquery.fancybox.min.css">
+
+  
+  
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/fork-awesome@1.2.0/css/fork-awesome.min.css">
+
+<meta name="generator" content="Hexo 7.3.0"></head>
+
+<body>
+  <div id="container">
+    <div id="wrap">
+      <header id="header">
+  <div id="banner"></div>
+  <div id="header-outer" class="outer">
+    <div id="header-title" class="inner">
+      <h1 id="logo-wrap">
+        <a href="/" id="logo">mjuasw</a>
+      </h1>
+      
+        <h2 id="subtitle-wrap">
+          <a href="/" id="subtitle">渗透测试 · 学习笔记</a>
+        </h2>
+      
+    </div>
+    <div id="header-inner" class="inner">
+      <nav id="main-nav">
+        <a id="main-nav-toggle" class="nav-icon"><span class="fa fa-bars"></span></a>
+        
+          <a class="main-nav-link" href="/">Home</a>
+        
+          <a class="main-nav-link" href="/archives">Archives</a>
+        
+          <a class="main-nav-link" href="/reports/">实验报告</a>
+        
+      </nav>
+      <nav id="sub-nav">
+        
+        
+          <a class="nav-icon" href="/atom.xml" title="RSS 订阅"><span class="fa fa-rss"></span></a>
+        
+        <a class="nav-icon nav-search-btn" title="搜索"><span class="fa fa-search"></span></a>
+      </nav>
+      <div id="search-form-wrap">
+        <form action="//google.com/search" method="get" accept-charset="UTF-8" class="search-form"><input type="search" name="q" class="search-form-input" placeholder="搜索"><button type="submit" class="search-form-submit">&#xF002;</button><input type="hidden" name="sitesearch" value="https://mjuasw.github.io"></form>
+      </div>
+    </div>
+  </div>
+</header>
+
+      <div class="outer">
+        <section id="main"><article id="post-network-modes" class="h-entry article article-type-post" itemprop="blogPost" itemscope itemtype="https://schema.org/BlogPosting">
+  <div class="article-meta">
+    <a href="/2026/10/01/network-modes/" class="article-date">
+  <time class="dt-published" datetime="2026-10-01T11:40:00.000Z" itemprop="datePublished">2026-10-01</time>
+</a>
+    
+  <div class="article-category">
+    <a class="article-category-link" href="/categories/%E5%AE%9E%E9%AA%8C/">-实验</a>
+  </div>
+
+  </div>
+  <div class="article-inner">
+    
+    
+      <header class="article-header">
+        
+  
+    <h1 class="p-name article-title" itemprop="headline name">
+      桥接、NAT、仅主机：虚拟机的三种网络到底怎么选
+    </h1>
+  
+
+      </header>
+    
+    <div class="e-content article-entry" itemprop="articleBody">
+      
+        <p>ch2的第10页只有三行字，但它决定了后面所有实验能不能连通。虚拟机网络配置错了，<code>ping</code>不通的时候你会怀疑人生——其实只是模式选错了。</p>
+<span id="more"></span>
+
+<p>##三种模式的本质区别</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>桥接Bridge</th>
+<th>NAT</th>
+<th>仅主机Host-only</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>VMware虚拟网络</td>
+<td>VMnet0</td>
+<td>VMnet8</td>
+<td>VMnet1</td>
+</tr>
+<tr>
+<td>IP由谁分配</td>
+<td>外部局域网DHCP</td>
+<td>VMware虚拟DHCP</td>
+<td>VMware虚拟DHCP</td>
+</tr>
+<tr>
+<td>虚拟机身份</td>
+<td>局域网中的一台独立主机</td>
+<td>内网主机，宿主当路由器</td>
+<td>只与宿主互通</td>
+</tr>
+<tr>
+<td>能否上网</td>
+<td>能（与宿主同一出口）</td>
+<td>能（经NAT转换）</td>
+<td>不能</td>
+</tr>
+<tr>
+<td>同网段其他机器能否访问它</td>
+<td>能</td>
+<td>不能（除非端口映射）</td>
+<td>不能</td>
+</tr>
+<tr>
+<td>典型用途</td>
+<td>模拟真实内网、被同网段访问</td>
+<td>日常实验、靶场隔离</td>
+<td>纯隔离实验、恶意样本分析</td>
+</tr>
+</tbody></table>
+<p>##在VMware里怎么配</p>
+<p>虚拟机设置→网络适配器→选择“桥接&#x2F; NAT &#x2F;仅主机”，或者在“编辑→虚拟网络编辑器”里看每个VMnet的网段和DHCP设置（修改需要管理员权限）。</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">VMnet8（NAT）默认结构：192.168.x.0/24</span><br><span class="line">  .1    宿主机上的虚拟网卡（VMware Network Adapter VMnet8）</span><br><span class="line">  .2    NAT 网关</span><br><span class="line">  .254  虚拟 DHCP 服务器</span><br><span class="line">  .128 起  分给虚拟机的地址池</span><br></pre></td></tr></table></figure>
+
+<p>实测这台机器上的配置：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># Windows 侧</span></span><br><span class="line">ipconfig | findstr /i <span class="string">&quot;VMnet&quot;</span></span><br><span class="line"><span class="comment">#   VMware Network Adapter VMnet8 . . . : 192.168.197.1</span></span><br><span class="line"><span class="comment">#   VMware Network Adapter VMnet1 . . . : 192.168.253.1</span></span><br></pre></td></tr></table></figure>
+
+<h2 id="Kali里怎么看网络"><a href="#Kali里怎么看网络" class="headerlink" title="Kali里怎么看网络"></a>Kali里怎么看网络</h2><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line">ip addr show          <span class="comment"># 查 IP（相当于 ifconfig）</span></span><br><span class="line">ip route show         <span class="comment"># 查路由，找 default via 网关</span></span><br><span class="line">ip neigh show         <span class="comment"># 查 ARP 表</span></span><br><span class="line"><span class="built_in">cat</span> /etc/resolv.conf  <span class="comment"># 查 DNS</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 临时改 IP（重启失效）</span></span><br><span class="line"><span class="built_in">sudo</span> ip addr add 192.168.197.150/24 dev eth0</span><br><span class="line"><span class="built_in">sudo</span> ip route add default via 192.168.197.2</span><br></pre></td></tr></table></figure>
+
+<blockquote>
+<p><strong>提示</strong>：新版Kali用<strong>NetworkManager</strong>管理网络，图形界面右上角就能切；<code>/etc/network/interfaces</code>属于旧的ifupdown，改了不一定生效。改完用<code>systemctl restart NetworkManager</code>或<code>nmcli</code>。</p>
+</blockquote>
+<h2 id="Lab1与Lab2：用ping证明拓扑"><a href="#Lab1与Lab2：用ping证明拓扑" class="headerlink" title="Lab1与Lab2：用ping证明拓扑"></a>Lab1与Lab2：用ping证明拓扑</h2><p>课程实验要求：物理机和手机连接GUET-WiFi，然后在虚拟机、物理机、手机之间互相ping，画出一张“谁通谁不通”的矩阵。</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 1. 宿主机上找到自己的地址</span></span><br><span class="line">ipconfig</span><br><span class="line"></span><br><span class="line"><span class="comment"># 2. Kali 里扫描同网段存活主机（NAT 模式下是 VMnet8 网段）</span></span><br><span class="line"><span class="built_in">sudo</span> nmap -sn 192.168.197.0/24</span><br><span class="line"></span><br><span class="line"><span class="comment"># 3. 逐条验证连通性</span></span><br><span class="line">ping -c 4 192.168.197.1      <span class="comment"># Kali -&gt; 宿主机</span></span><br><span class="line">ping -c 4 192.168.197.129    <span class="comment"># 宿主机 -&gt; Kali</span></span><br><span class="line">ping -c 4 10.34.x.x          <span class="comment"># 宿主机 -&gt; 手机热点</span></span><br></pre></td></tr></table></figure>
+
+<p>预期的现象是：</p>
+<table>
+<thead>
+<tr>
+<th>源→目的</th>
+<th>桥接</th>
+<th>NAT</th>
+<th>仅主机</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Kali →宿主机</td>
+<td>通</td>
+<td>通（.1）</td>
+<td>通（.1）</td>
+</tr>
+<tr>
+<td>宿主机→ Kali</td>
+<td>通</td>
+<td>通</td>
+<td>通</td>
+</tr>
+<tr>
+<td>Kali →手机（同WiFi）</td>
+<td>通</td>
+<td>不通</td>
+<td>不通</td>
+</tr>
+<tr>
+<td>Kali →外网</td>
+<td>通</td>
+<td>通</td>
+<td>不通</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>注意</strong>：在校园网里用<strong>桥接</strong>要格外小心：虚拟机会像一台真实电脑一样出现在GUET-WiFi里，可能被其他同学扫到，也可能触发校园网的准入策略。做靶场实验优先用NAT。</p>
+</blockquote>
+<p>##一个容易忽略的细节</p>
+<p>Windows防火墙默认会拦ICMP，所以“宿主机ping不通Kali”有时候不是网络错了，而是Kali的防火墙或者宿主机的防火墙在丢包。先在Kali里<code>sudo ufw status</code>看一眼，再判断拓扑。</p>
+
+      
+    </div>
+    <footer class="article-footer">
+      <a data-url="https://mjuasw.github.io/2026/10/01/network-modes/" data-id="cmxb95i39002az4abgsmw9plo" data-title="桥接、NAT、仅主机：虚拟机的三种网络到底怎么选" class="article-share-link"><span class="fa fa-share">分享</span></a>
+      
+      
+      
+  <ul class="article-tag-list" itemprop="keywords"><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/VMware/" rel="tag">VMware</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/ch2/" rel="tag">ch2</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/%E5%AE%9E%E9%AA%8C/" rel="tag">实验</a></li></ul>
+
+    </footer>
+  </div>
+  
+    
+<nav id="article-nav">
+  
+    <a href="/2026/10/02/ch3-passive-scan-homework/" id="article-nav-newer" class="article-nav-link-wrap">
+      <strong class="article-nav-caption">前一篇</strong>
+      <div class="article-nav-title">
+        
+          被动扫描作业：网络空间搜索引擎与子域名收集
+        
+      </div>
+    </a>
+  
+  
+    <a href="/2026/09/30/kali-commands/" id="article-nav-older" class="article-nav-link-wrap">
+      <strong class="article-nav-caption">后一篇</strong>
+      <div class="article-nav-title">Kali常用命令速查：文件、网络、进程、服务</div>
+    </a>
+  
+</nav>
+
+  
+</article>
+
+
+</section>
+        
+          <aside id="sidebar">
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">分类</h3>
+    <div class="widget">
+      <ul class="category-list"><li class="category-list-item"><a class="category-list-link" href="/categories/%E5%AE%89%E5%85%A8/">-安全</a></li><li class="category-list-item"><a class="category-list-link" href="/categories/%E5%AE%9E%E9%AA%8C/">-实验</a></li><li class="category-list-item"><a class="category-list-link" href="/categories/%E7%AC%94%E8%AE%B0/">-笔记</a></li><li class="category-list-item"><a class="category-list-link" href="/categories/%E9%9D%B6%E5%9C%BA/">-靶场</a></li><li class="category-list-item"><a class="category-list-link" href="/categories/%E4%BD%9C%E4%B8%9A/">作业</a></li></ul>
+    </div>
+  </div>
+
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">标签</h3>
+    <div class="widget">
+      <ul class="tag-list" itemprop="keywords"><li class="tag-list-item"><a class="tag-list-link" href="/tags/CSRF/" rel="tag">CSRF</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/HTTP/" rel="tag">HTTP</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/Kali/" rel="tag">Kali</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/PTES/" rel="tag">PTES</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/Pikachu/" rel="tag">Pikachu</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/PoC/" rel="tag">PoC</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/SQL%E6%B3%A8%E5%85%A5/" rel="tag">SQL注入</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/VMware/" rel="tag">VMware</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/XSS/" rel="tag">XSS</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/ZoomEye/" rel="tag">ZoomEye</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/ch1/" rel="tag">ch1</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/ch2/" rel="tag">ch2</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/curl/" rel="tag">curl</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/vsftpd/" rel="tag">vsftpd</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E4%B8%BB%E5%8A%A8%E6%89%AB%E6%8F%8F/" rel="tag">主动扫描</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E4%BD%9C%E4%B8%9A/" rel="tag">作业</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E4%BF%A1%E6%81%AF%E6%94%B6%E9%9B%86/" rel="tag">信息收集</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E5%89%8D%E7%AB%AF%E5%AE%89%E5%85%A8/" rel="tag">前端安全</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E5%91%BD%E4%BB%A4/" rel="tag">命令</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E5%AD%90%E5%9F%9F%E5%90%8D/" rel="tag">子域名</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E5%AE%9E%E8%B7%B5/" rel="tag">实践</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E5%AE%9E%E9%AA%8C/" rel="tag">实验</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0/" rel="tag">文件上传</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E6%9A%B4%E5%8A%9B%E7%A0%B4%E8%A7%A3/" rel="tag">暴力破解</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E6%A6%82%E5%BF%B5/" rel="tag">概念</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E6%B3%95%E5%BE%8B/" rel="tag">法律</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E6%B5%81%E7%A8%8B/" rel="tag">流程</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E6%BC%8F%E6%B4%9E%E6%89%AB%E6%8F%8F/" rel="tag">漏洞扫描</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E7%8E%AF%E5%A2%83/" rel="tag">环境</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E7%AD%89%E4%BF%9D/" rel="tag">等保</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E8%A2%AB%E5%8A%A8%E6%89%AB%E6%8F%8F/" rel="tag">被动扫描</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E8%BA%AB%E4%BB%BD%E8%AE%A4%E8%AF%81/" rel="tag">身份认证</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E9%9D%B6%E5%9C%BA/" rel="tag">靶场</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E9%9D%B6%E6%9C%BA/" rel="tag">靶机</a></li></ul>
+    </div>
+  </div>
+
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">标签云</h3>
+    <div class="widget tagcloud">
+      <a href="/tags/CSRF/" style="font-size: 10px;">CSRF</a> <a href="/tags/HTTP/" style="font-size: 13.33px;">HTTP</a> <a href="/tags/Kali/" style="font-size: 10px;">Kali</a> <a href="/tags/PTES/" style="font-size: 10px;">PTES</a> <a href="/tags/Pikachu/" style="font-size: 13.33px;">Pikachu</a> <a href="/tags/PoC/" style="font-size: 10px;">PoC</a> <a href="/tags/SQL%E6%B3%A8%E5%85%A5/" style="font-size: 13.33px;">SQL注入</a> <a href="/tags/VMware/" style="font-size: 13.33px;">VMware</a> <a href="/tags/XSS/" style="font-size: 13.33px;">XSS</a> <a href="/tags/ZoomEye/" style="font-size: 10px;">ZoomEye</a> <a href="/tags/ch1/" style="font-size: 16.67px;">ch1</a> <a href="/tags/ch2/" style="font-size: 20px;">ch2</a> <a href="/tags/curl/" style="font-size: 10px;">curl</a> <a href="/tags/vsftpd/" style="font-size: 10px;">vsftpd</a> <a href="/tags/%E4%B8%BB%E5%8A%A8%E6%89%AB%E6%8F%8F/" style="font-size: 10px;">主动扫描</a> <a href="/tags/%E4%BD%9C%E4%B8%9A/" style="font-size: 10px;">作业</a> <a href="/tags/%E4%BF%A1%E6%81%AF%E6%94%B6%E9%9B%86/" style="font-size: 10px;">信息收集</a> <a href="/tags/%E5%89%8D%E7%AB%AF%E5%AE%89%E5%85%A8/" style="font-size: 10px;">前端安全</a> <a href="/tags/%E5%91%BD%E4%BB%A4/" style="font-size: 10px;">命令</a> <a href="/tags/%E5%AD%90%E5%9F%9F%E5%90%8D/" style="font-size: 10px;">子域名</a> <a href="/tags/%E5%AE%9E%E8%B7%B5/" style="font-size: 10px;">实践</a> <a href="/tags/%E5%AE%9E%E9%AA%8C/" style="font-size: 10px;">实验</a> <a href="/tags/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0/" style="font-size: 10px;">文件上传</a> <a href="/tags/%E6%9A%B4%E5%8A%9B%E7%A0%B4%E8%A7%A3/" style="font-size: 10px;">暴力破解</a> <a href="/tags/%E6%A6%82%E5%BF%B5/" style="font-size: 10px;">概念</a> <a href="/tags/%E6%B3%95%E5%BE%8B/" style="font-size: 10px;">法律</a> <a href="/tags/%E6%B5%81%E7%A8%8B/" style="font-size: 10px;">流程</a> <a href="/tags/%E6%BC%8F%E6%B4%9E%E6%89%AB%E6%8F%8F/" style="font-size: 10px;">漏洞扫描</a> <a href="/tags/%E7%8E%AF%E5%A2%83/" style="font-size: 10px;">环境</a> <a href="/tags/%E7%AD%89%E4%BF%9D/" style="font-size: 10px;">等保</a> <a href="/tags/%E8%A2%AB%E5%8A%A8%E6%89%AB%E6%8F%8F/" style="font-size: 10px;">被动扫描</a> <a href="/tags/%E8%BA%AB%E4%BB%BD%E8%AE%A4%E8%AF%81/" style="font-size: 10px;">身份认证</a> <a href="/tags/%E9%9D%B6%E5%9C%BA/" style="font-size: 10px;">靶场</a> <a href="/tags/%E9%9D%B6%E6%9C%BA/" style="font-size: 10px;">靶机</a>
+    </div>
+  </div>
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">归档</h3>
+    <div class="widget">
+      <ul class="archive-list"><li class="archive-list-item"><a class="archive-list-link" href="/archives/2026/11/">十一月 2026</a></li><li class="archive-list-item"><a class="archive-list-link" href="/archives/2026/10/">十月 2026</a></li><li class="archive-list-item"><a class="archive-list-link" href="/archives/2026/09/">九月 2026</a></li></ul>
+    </div>
+  </div>
+
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">最新文章</h3>
+    <div class="widget">
+      <ul>
+        
+          <li>
+            <a href="/2026/11/29/pikachu-walkthrough/">皮卡丘靶场通关记录（44关）</a>
+          </li>
+        
+          <li>
+            <a href="/2026/11/12/ch12-13-frontend-login-analysis/">ch12-13作业：网站登录前端代码安全性分析</a>
+          </li>
+        
+          <li>
+            <a href="/2026/10/15/ch5-vulnscan-homework/">漏洞扫描作业：笑脸后门PoC与皮卡丘靶场</a>
+          </li>
+        
+          <li>
+            <a href="/2026/10/13/ch4-curl-homework/">主动扫描作业：curl的七种用法</a>
+          </li>
+        
+          <li>
+            <a href="/2026/10/03/metasploitable2/">靶机Metasploitable2：一台“故意千疮百孔”的Linux</a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+
+  
+</aside>
+        
+      </div>
+      <footer id="footer">
+  
+  <div class="outer">
+    <div id="footer-info" class="inner">
+      
+      &copy; 2026 mjuasw<br>
+      Powered by <a href="https://hexo.io/" target="_blank">Hexo</a>
+    </div>
+  </div>
+</footer>
+
+    </div>
+    <nav id="mobile-nav">
+  
+    <a href="/" class="mobile-nav-link">Home</a>
+  
+    <a href="/archives" class="mobile-nav-link">Archives</a>
+  
+    <a href="/reports/" class="mobile-nav-link">实验报告</a>
+  
+</nav>
+    
+
+
+<script src="/js/jquery-3.6.4.min.js"></script>
+
+
+
+  
+<script src="/fancybox/jquery.fancybox.min.js"></script>
+
+
+
+
+<script src="/js/script.js"></script>
+
+
+
+
+
+  </div>
+</body>
+</html>

@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  
+  
+  <title>被动扫描作业：网络空间搜索引擎与子域名收集 | mjuasw</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <meta name="description" content="被动扫描的核心是”不直接接触目标”，靠第三方数据（搜索引擎、证书日志、DNS记录）侧面还原目标的资产。这节课的作业有两块：找到ZoomEye的同类产品，以及实际做一次子域名收集。 ##一、与ZoomEye类似的搜索引擎 ZoomEye（钟馗之眼）是知道创宇做的网络空间搜索引擎，扫描全网设备并把指纹入库，支持按协议、端口、应用、地理位置检索。同类的还有这些：    名称 厂商&#x2F;国家 特点">
+<meta property="og:type" content="article">
+<meta property="og:title" content="被动扫描作业：网络空间搜索引擎与子域名收集">
+<meta property="og:url" content="https://mjuasw.github.io/2026/10/02/ch3-passive-scan-homework/index.html">
+<meta property="og:site_name" content="mjuasw">
+<meta property="og:description" content="被动扫描的核心是”不直接接触目标”，靠第三方数据（搜索引擎、证书日志、DNS记录）侧面还原目标的资产。这节课的作业有两块：找到ZoomEye的同类产品，以及实际做一次子域名收集。 ##一、与ZoomEye类似的搜索引擎 ZoomEye（钟馗之眼）是知道创宇做的网络空间搜索引擎，扫描全网设备并把指纹入库，支持按协议、端口、应用、地理位置检索。同类的还有这些：    名称 厂商&#x2F;国家 特点">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://mjuasw.github.io/images/ch3-subdomain.png">
+<meta property="article:published_time" content="2026-10-02T15:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-06T02:58:32.823Z">
+<meta property="article:author" content="mjuasw">
+<meta property="article:tag" content="被动扫描">
+<meta property="article:tag" content="ZoomEye">
+<meta property="article:tag" content="子域名">
+<meta property="article:tag" content="信息收集">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://mjuasw.github.io/images/ch3-subdomain.png">
+  
+    <link rel="alternate" href="/atom.xml" title="mjuasw" type="application/atom+xml">
+  
+  
+    <link rel="shortcut icon" href="/favicon.png">
+  
+  
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/typeface-source-code-pro@0.0.71/index.min.css">
+
+  
+  
+<link rel="stylesheet" href="/css/style.css">
+
+  
+    
+<link rel="stylesheet" href="/fancybox/jquery.fancybox.min.css">
+
+  
+  
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/fork-awesome@1.2.0/css/fork-awesome.min.css">
+
+<meta name="generator" content="Hexo 7.3.0"></head>
+
+<body>
+  <div id="container">
+    <div id="wrap">
+      <header id="header">
+  <div id="banner"></div>
+  <div id="header-outer" class="outer">
+    <div id="header-title" class="inner">
+      <h1 id="logo-wrap">
+        <a href="/" id="logo">mjuasw</a>
+      </h1>
+      
+        <h2 id="subtitle-wrap">
+          <a href="/" id="subtitle">渗透测试 · 学习笔记</a>
+        </h2>
+      
+    </div>
+    <div id="header-inner" class="inner">
+      <nav id="main-nav">
+        <a id="main-nav-toggle" class="nav-icon"><span class="fa fa-bars"></span></a>
+        
+          <a class="main-nav-link" href="/">Home</a>
+        
+          <a class="main-nav-link" href="/archives">Archives</a>
+        
+          <a class="main-nav-link" href="/reports/">实验报告</a>
+        
+      </nav>
+      <nav id="sub-nav">
+        
+        
+          <a class="nav-icon" href="/atom.xml" title="RSS 订阅"><span class="fa fa-rss"></span></a>
+        
+        <a class="nav-icon nav-search-btn" title="搜索"><span class="fa fa-search"></span></a>
+      </nav>
+      <div id="search-form-wrap">
+        <form action="//google.com/search" method="get" accept-charset="UTF-8" class="search-form"><input type="search" name="q" class="search-form-input" placeholder="搜索"><button type="submit" class="search-form-submit">&#xF002;</button><input type="hidden" name="sitesearch" value="https://mjuasw.github.io"></form>
+      </div>
+    </div>
+  </div>
+</header>
+
+      <div class="outer">
+        <section id="main"><article id="post-ch3-passive-scan-homework" class="h-entry article article-type-post" itemprop="blogPost" itemscope itemtype="https://schema.org/BlogPosting">
+  <div class="article-meta">
+    <a href="/2026/10/02/ch3-passive-scan-homework/" class="article-date">
+  <time class="dt-published" datetime="2026-10-02T15:00:00.000Z" itemprop="datePublished">2026-10-02</time>
+</a>
+    
+  <div class="article-category">
+    <a class="article-category-link" href="/categories/%E4%BD%9C%E4%B8%9A/">作业</a>
+  </div>
+
+  </div>
+  <div class="article-inner">
+    
+    
+      <header class="article-header">
+        
+  
+    <h1 class="p-name article-title" itemprop="headline name">
+      被动扫描作业：网络空间搜索引擎与子域名收集
+    </h1>
+  
+
+      </header>
+    
+    <div class="e-content article-entry" itemprop="articleBody">
+      
+        <p>被动扫描的核心是”不直接接触目标”，靠第三方数据（搜索引擎、证书日志、DNS记录）侧面还原目标的资产。这节课的作业有两块：找到ZoomEye的同类产品，以及实际做一次子域名收集。</p>
+<p>##一、与ZoomEye类似的搜索引擎</p>
+<p>ZoomEye（钟馗之眼）是知道创宇做的网络空间搜索引擎，扫描全网设备并把指纹入库，支持按协议、端口、应用、地理位置检索。同类的还有这些：</p>
+<table>
+<thead>
+<tr>
+<th>名称</th>
+<th>厂商&#x2F;国家</th>
+<th>特点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Shodan</td>
+<td>美国</td>
+<td>最早的空间搜索引擎，设备指纹最全，英文资料多</td>
+</tr>
+<tr>
+<td>Censys</td>
+<td>美国</td>
+<td>偏学术，证书和主机数据质量高，有免费额度</td>
+</tr>
+<tr>
+<td>FOFA</td>
+<td>白帽汇（中国）</td>
+<td>国内最常用，语法接近Google，资产测绘能力强</td>
+</tr>
+<tr>
+<td>Quake</td>
+<td>360（中国）</td>
+<td>侧重漏洞关联和资产归属，中文界面</td>
+</tr>
+<tr>
+<td>Hunter</td>
+<td>奇安信（中国）</td>
+<td>鹰图平台，偏企业资产测绘，支持备案和证书查询</td>
+</tr>
+<tr>
+<td>Netlas</td>
+<td>国外</td>
+<td>新兴平台，提供API和离线数据</td>
+</tr>
+<tr>
+<td>CriminalIP</td>
+<td>韩国</td>
+<td>以威胁情报和IP信誉为主</td>
+</tr>
+<tr>
+<td>BinaryEdge</td>
+<td>国外</td>
+<td>偏安全研究和数据集导出</td>
+</tr>
+</tbody></table>
+<p>这些平台的共同点是：数据来自主动扫描全网+被动流量+证书日志，用户查的是”别人已经采集好的数据”，所以属于被动信息收集。</p>
+<p>常用的检索语法各家大同小异，以ZoomEye为例：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">app:&quot;WordPress&quot;              按应用指纹</span><br><span class="line">title:&quot;后台登录&quot;              按网页标题</span><br><span class="line">port:6379 country:CN         按端口和国家</span><br><span class="line">cidr:192.168.1.0/24          按网段</span><br><span class="line">service:http                 按服务类型</span><br></pre></td></tr></table></figure>
+
+<p>一个典型的用法是找暴露在公网的摄像头：<code>app:&quot;DVRDVS-Webs&quot;</code>，很多设备出厂默认口令是admin&#x2F;12345，使用者没改就直接上了网。</p>
+<p>##二、子域名收集</p>
+<p>子域名是信息收集里性价比最高的一环：主站往往防护严密，但<code>test.xxx.com</code>、<code>oa.xxx.com</code>这类子站经常是测试环境或者老旧系统，防护薄弱。</p>
+<p>常用方法有四种：</p>
+<ol>
+<li><strong>证书透明度日志（crt.sh）</strong>：任何CA签发证书都要记录到CT日志，查<code>%.example.com</code>就能拿到历史上签发过证书的所有域名，免费且不需要登录。</li>
+<li><strong>搜索引擎语法</strong>：<code>site:example.com -www</code>，Google和Bing都支持。</li>
+<li><strong>DNS暴力枚举</strong>：拿字典拼接子域名逐个查A记录，工具如subfinder、amass、dnsenum。</li>
+<li><strong>第三方数据源</strong>：VirusTotal、SecurityTrails、DNSDumpster等被动DNS库。</li>
+</ol>
+<p>这次实测用第一种方法，目标是学校的域名：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">curl -s <span class="string">&quot;https://crt.sh/?q=%25.guet.edu.cn&amp;output=json&quot;</span> -o crt.json</span><br><span class="line">python parse_crt.py</span><br></pre></td></tr></table></figure>
+
+<p><code>parse_crt.py</code>把返回的JSON里<code>name_value</code>字段拆开、去重：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> json</span><br><span class="line"></span><br><span class="line">raw = <span class="built_in">open</span>(<span class="string">&quot;crt.json&quot;</span>, encoding=<span class="string">&quot;utf-8-sig&quot;</span>).read()</span><br><span class="line">data = json.loads(raw)</span><br><span class="line">names = <span class="built_in">set</span>()</span><br><span class="line"><span class="keyword">for</span> item <span class="keyword">in</span> data:</span><br><span class="line">    <span class="keyword">for</span> n <span class="keyword">in</span> item.get(<span class="string">&quot;name_value&quot;</span>, <span class="string">&quot;&quot;</span>).split(<span class="string">&quot;\n&quot;</span>):</span><br><span class="line">        n = n.strip().lower()</span><br><span class="line">        <span class="keyword">if</span> n <span class="keyword">and</span> <span class="string">&quot;*&quot;</span> <span class="keyword">not</span> <span class="keyword">in</span> n:</span><br><span class="line">            names.add(n)</span><br><span class="line"><span class="built_in">print</span>(<span class="string">&quot;证书条数:&quot;</span>, <span class="built_in">len</span>(data))</span><br><span class="line"><span class="built_in">print</span>(<span class="string">&quot;唯一子域名:&quot;</span>, <span class="built_in">len</span>(names))</span><br><span class="line"><span class="keyword">for</span> n <span class="keyword">in</span> <span class="built_in">sorted</span>(names):</span><br><span class="line">    <span class="built_in">print</span>(<span class="string">&quot; &quot;</span>, n)</span><br></pre></td></tr></table></figure>
+
+<p>结果：41条证书记录，去重后得到14个子域名。</p>
+<p><img src="https://mjuasw.github.io/images/ch3-subdomain.png" alt="crt.sh子域名收集"></p>
+<p>除了主域www，还出现了<code>cas</code>（统一认证）、<code>idp</code>（身份提供者）、<code>sec</code>（安全相关）、<code>mba</code>（研究生系统）等业务子站。这些入口在正式渗透前都应该逐个确认归属和防护情况。</p>
+<p>##三、小结</p>
+<p>被动扫描的好处是”零接触”：目标根本不知道有人在查它，也就不会触发告警。但它的缺点同样明显——数据有延迟，查到的资产可能已经下线；而且只能看到”曾经暴露”的东西，看不到内网。</p>
+<p>真正做项目时，被动收集只是第一步，后面还要用主动扫描（nmap、whatweb）去验证这些资产是否还活着、跑的什么服务。这也是下一节课的内容。</p>
+
+      
+    </div>
+    <footer class="article-footer">
+      <a data-url="https://mjuasw.github.io/2026/10/02/ch3-passive-scan-homework/" data-id="cmxb95i2x0001z4ab138ybkj4" data-title="被动扫描作业：网络空间搜索引擎与子域名收集" class="article-share-link"><span class="fa fa-share">分享</span></a>
+      
+      
+      
+  <ul class="article-tag-list" itemprop="keywords"><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/ZoomEye/" rel="tag">ZoomEye</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/%E4%BF%A1%E6%81%AF%E6%94%B6%E9%9B%86/" rel="tag">信息收集</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/%E5%AD%90%E5%9F%9F%E5%90%8D/" rel="tag">子域名</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/%E8%A2%AB%E5%8A%A8%E6%89%AB%E6%8F%8F/" rel="tag">被动扫描</a></li></ul>
+
+    </footer>
+  </div>
+  
+    
+<nav id="article-nav">
+  
+    <a href="/2026/10/03/metasploitable2/" id="article-nav-newer" class="article-nav-link-wrap">
+      <strong class="article-nav-caption">前一篇</strong>
+      <div class="article-nav-title">
+        
+          靶机Metasploitable2：一台“故意千疮百孔”的Linux
+        
+      </div>
+    </a>
+  
+  
+    <a href="/2026/10/01/network-modes/" id="article-nav-older" class="article-nav-link-wrap">
+      <strong class="article-nav-caption">后一篇</strong>
+      <div class="article-nav-title">桥接、NAT、仅主机：虚拟机的三种网络到底怎么选</div>
+    </a>
+  
+</nav>
+
+  
+</article>
+
+
+</section>
+        
+          <aside id="sidebar">
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">分类</h3>
+    <div class="widget">
+      <ul class="category-list"><li class="category-list-item"><a class="category-list-link" href="/categories/%E5%AE%89%E5%85%A8/">-安全</a></li><li class="category-list-item"><a class="category-list-link" href="/categories/%E5%AE%9E%E9%AA%8C/">-实验</a></li><li class="category-list-item"><a class="category-list-link" href="/categories/%E7%AC%94%E8%AE%B0/">-笔记</a></li><li class="category-list-item"><a class="category-list-link" href="/categories/%E9%9D%B6%E5%9C%BA/">-靶场</a></li><li class="category-list-item"><a class="category-list-link" href="/categories/%E4%BD%9C%E4%B8%9A/">作业</a></li></ul>
+    </div>
+  </div>
+
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">标签</h3>
+    <div class="widget">
+      <ul class="tag-list" itemprop="keywords"><li class="tag-list-item"><a class="tag-list-link" href="/tags/CSRF/" rel="tag">CSRF</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/HTTP/" rel="tag">HTTP</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/Kali/" rel="tag">Kali</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/PTES/" rel="tag">PTES</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/Pikachu/" rel="tag">Pikachu</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/PoC/" rel="tag">PoC</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/SQL%E6%B3%A8%E5%85%A5/" rel="tag">SQL注入</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/VMware/" rel="tag">VMware</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/XSS/" rel="tag">XSS</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/ZoomEye/" rel="tag">ZoomEye</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/ch1/" rel="tag">ch1</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/ch2/" rel="tag">ch2</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/curl/" rel="tag">curl</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/vsftpd/" rel="tag">vsftpd</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E4%B8%BB%E5%8A%A8%E6%89%AB%E6%8F%8F/" rel="tag">主动扫描</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E4%BD%9C%E4%B8%9A/" rel="tag">作业</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E4%BF%A1%E6%81%AF%E6%94%B6%E9%9B%86/" rel="tag">信息收集</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E5%89%8D%E7%AB%AF%E5%AE%89%E5%85%A8/" rel="tag">前端安全</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E5%91%BD%E4%BB%A4/" rel="tag">命令</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E5%AD%90%E5%9F%9F%E5%90%8D/" rel="tag">子域名</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E5%AE%9E%E8%B7%B5/" rel="tag">实践</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E5%AE%9E%E9%AA%8C/" rel="tag">实验</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0/" rel="tag">文件上传</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E6%9A%B4%E5%8A%9B%E7%A0%B4%E8%A7%A3/" rel="tag">暴力破解</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E6%A6%82%E5%BF%B5/" rel="tag">概念</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E6%B3%95%E5%BE%8B/" rel="tag">法律</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E6%B5%81%E7%A8%8B/" rel="tag">流程</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E6%BC%8F%E6%B4%9E%E6%89%AB%E6%8F%8F/" rel="tag">漏洞扫描</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E7%8E%AF%E5%A2%83/" rel="tag">环境</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E7%AD%89%E4%BF%9D/" rel="tag">等保</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E8%A2%AB%E5%8A%A8%E6%89%AB%E6%8F%8F/" rel="tag">被动扫描</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E8%BA%AB%E4%BB%BD%E8%AE%A4%E8%AF%81/" rel="tag">身份认证</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E9%9D%B6%E5%9C%BA/" rel="tag">靶场</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E9%9D%B6%E6%9C%BA/" rel="tag">靶机</a></li></ul>
+    </div>
+  </div>
+
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">标签云</h3>
+    <div class="widget tagcloud">
+      <a href="/tags/CSRF/" style="font-size: 10px;">CSRF</a> <a href="/tags/HTTP/" style="font-size: 13.33px;">HTTP</a> <a href="/tags/Kali/" style="font-size: 10px;">Kali</a> <a href="/tags/PTES/" style="font-size: 10px;">PTES</a> <a href="/tags/Pikachu/" style="font-size: 13.33px;">Pikachu</a> <a href="/tags/PoC/" style="font-size: 10px;">PoC</a> <a href="/tags/SQL%E6%B3%A8%E5%85%A5/" style="font-size: 13.33px;">SQL注入</a> <a href="/tags/VMware/" style="font-size: 13.33px;">VMware</a> <a href="/tags/XSS/" style="font-size: 13.33px;">XSS</a> <a href="/tags/ZoomEye/" style="font-size: 10px;">ZoomEye</a> <a href="/tags/ch1/" style="font-size: 16.67px;">ch1</a> <a href="/tags/ch2/" style="font-size: 20px;">ch2</a> <a href="/tags/curl/" style="font-size: 10px;">curl</a> <a href="/tags/vsftpd/" style="font-size: 10px;">vsftpd</a> <a href="/tags/%E4%B8%BB%E5%8A%A8%E6%89%AB%E6%8F%8F/" style="font-size: 10px;">主动扫描</a> <a href="/tags/%E4%BD%9C%E4%B8%9A/" style="font-size: 10px;">作业</a> <a href="/tags/%E4%BF%A1%E6%81%AF%E6%94%B6%E9%9B%86/" style="font-size: 10px;">信息收集</a> <a href="/tags/%E5%89%8D%E7%AB%AF%E5%AE%89%E5%85%A8/" style="font-size: 10px;">前端安全</a> <a href="/tags/%E5%91%BD%E4%BB%A4/" style="font-size: 10px;">命令</a> <a href="/tags/%E5%AD%90%E5%9F%9F%E5%90%8D/" style="font-size: 10px;">子域名</a> <a href="/tags/%E5%AE%9E%E8%B7%B5/" style="font-size: 10px;">实践</a> <a href="/tags/%E5%AE%9E%E9%AA%8C/" style="font-size: 10px;">实验</a> <a href="/tags/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0/" style="font-size: 10px;">文件上传</a> <a href="/tags/%E6%9A%B4%E5%8A%9B%E7%A0%B4%E8%A7%A3/" style="font-size: 10px;">暴力破解</a> <a href="/tags/%E6%A6%82%E5%BF%B5/" style="font-size: 10px;">概念</a> <a href="/tags/%E6%B3%95%E5%BE%8B/" style="font-size: 10px;">法律</a> <a href="/tags/%E6%B5%81%E7%A8%8B/" style="font-size: 10px;">流程</a> <a href="/tags/%E6%BC%8F%E6%B4%9E%E6%89%AB%E6%8F%8F/" style="font-size: 10px;">漏洞扫描</a> <a href="/tags/%E7%8E%AF%E5%A2%83/" style="font-size: 10px;">环境</a> <a href="/tags/%E7%AD%89%E4%BF%9D/" style="font-size: 10px;">等保</a> <a href="/tags/%E8%A2%AB%E5%8A%A8%E6%89%AB%E6%8F%8F/" style="font-size: 10px;">被动扫描</a> <a href="/tags/%E8%BA%AB%E4%BB%BD%E8%AE%A4%E8%AF%81/" style="font-size: 10px;">身份认证</a> <a href="/tags/%E9%9D%B6%E5%9C%BA/" style="font-size: 10px;">靶场</a> <a href="/tags/%E9%9D%B6%E6%9C%BA/" style="font-size: 10px;">靶机</a>
+    </div>
+  </div>
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">归档</h3>
+    <div class="widget">
+      <ul class="archive-list"><li class="archive-list-item"><a class="archive-list-link" href="/archives/2026/11/">十一月 2026</a></li><li class="archive-list-item"><a class="archive-list-link" href="/archives/2026/10/">十月 2026</a></li><li class="archive-list-item"><a class="archive-list-link" href="/archives/2026/09/">九月 2026</a></li></ul>
+    </div>
+  </div>
+
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">最新文章</h3>
+    <div class="widget">
+      <ul>
+        
+          <li>
+            <a href="/2026/11/29/pikachu-walkthrough/">皮卡丘靶场通关记录（44关）</a>
+          </li>
+        
+          <li>
+            <a href="/2026/11/12/ch12-13-frontend-login-analysis/">ch12-13作业：网站登录前端代码安全性分析</a>
+          </li>
+        
+          <li>
+            <a href="/2026/10/15/ch5-vulnscan-homework/">漏洞扫描作业：笑脸后门PoC与皮卡丘靶场</a>
+          </li>
+        
+          <li>
+            <a href="/2026/10/13/ch4-curl-homework/">主动扫描作业：curl的七种用法</a>
+          </li>
+        
+          <li>
+            <a href="/2026/10/03/metasploitable2/">靶机Metasploitable2：一台“故意千疮百孔”的Linux</a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+
+  
+</aside>
+        
+      </div>
+      <footer id="footer">
+  
+  <div class="outer">
+    <div id="footer-info" class="inner">
+      
+      &copy; 2026 mjuasw<br>
+      Powered by <a href="https://hexo.io/" target="_blank">Hexo</a>
+    </div>
+  </div>
+</footer>
+
+    </div>
+    <nav id="mobile-nav">
+  
+    <a href="/" class="mobile-nav-link">Home</a>
+  
+    <a href="/archives" class="mobile-nav-link">Archives</a>
+  
+    <a href="/reports/" class="mobile-nav-link">实验报告</a>
+  
+</nav>
+    
+
+
+<script src="/js/jquery-3.6.4.min.js"></script>
+
+
+
+  
+<script src="/fancybox/jquery.fancybox.min.js"></script>
+
+
+
+
+<script src="/js/script.js"></script>
+
+
+
+
+
+  </div>
+</body>
+</html>
